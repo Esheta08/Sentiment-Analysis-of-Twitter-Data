@@ -1,0 +1,11 @@
+# Send only what the images need, so private posts and large files can never slip in.
+*
+!app
+!configs
+!docker
+!src/sentiment
+!models/comparison_test.json
+!models/v1
+models/v1/errors_*.csv
+**/__pycache__
+**/.DS_Store
