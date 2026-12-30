@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentiment"
+version = "0.1.0"
+description = "Three-class tweet sentiment classifier with a FastAPI service"
+requires-python = ">=3.10"
+dependencies = [
+  "pandas>=2.2,<3",
+  "numpy>=2,<3",
+  "scikit-learn==1.7.2",  # saved models must be loaded with the version that made them
+  "joblib>=1.4",
+  "pyarrow>=19",
+  "pyyaml>=6",
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "streamlit>=1.45",
+  "httpx>=0.28",
+  "torch>=2.6",
+  "transformers>=5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]

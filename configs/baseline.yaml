@@ -1,0 +1,12 @@
+# Which model the API and command line use: roberta (more accurate) or baseline (small and fast).
+model: roberta
+
+# Baseline settings
+version: v1
+data_dir: data/raw/tweet_eval
+model_dir: models
+word_max_features: 50000
+char_max_features: 50000
+C: 1.0
+# Predictions below this confidence are flagged as uncertain.
+uncertain_below: 0.5
