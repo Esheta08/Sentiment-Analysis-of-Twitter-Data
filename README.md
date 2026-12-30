@@ -8,7 +8,21 @@ Two models are available. Choose one with `model:` in `configs/baseline.yaml`, t
 - `roberta` (default): Twitter-RoBERTa, more accurate, about 500 MB.
 - `baseline`: TF-IDF with logistic regression, about 3 MB and much faster.
 
-## Setup
+## Run with Docker
+
+```bash
+docker compose up --build
+```
+
+Then open <http://localhost:8501> for the page, or <http://localhost:8000/docs> for the API. The first build downloads
+Twitter-RoBERTa and PyTorch, so it takes a few minutes. Stop it with `docker compose down`.
+
+- **Ports in use?** Run `API_PORT=8080 UI_PORT=8601 docker compose up`.
+- **Change the model:** edit `configs/baseline.yaml`, then run `docker compose restart api`. The baseline has to be
+  trained first (see "Use" below), followed by a rebuild.
+- The labelling page is not included, because its posts stay on your computer. Run it as shown under "Use".
+
+## Setup without Docker
 
 ```bash
 python3 -m venv .venv

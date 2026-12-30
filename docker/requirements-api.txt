@@ -1,0 +1,12 @@
+# Versions the project was tested with. scikit-learn must match the version that saved the baseline.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0+cpu
+transformers==5.27.1
+scikit-learn==1.7.2
+numpy==2.1.3
+scipy==1.15.3
+joblib==1.6.0
+pyyaml==6.0.5
+fastapi==0.170.6
+pydantic==2.14.4
+uvicorn==0.58.0
