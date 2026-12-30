@@ -4,8 +4,6 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 .DS_Store
-models/*/model.joblib
-models/pretrained/
 .claude/
 
 # Tweets are not redistributed here; see "Data" in README.md

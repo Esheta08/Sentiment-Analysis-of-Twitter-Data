@@ -4,8 +4,7 @@
 !configs
 !docker
 !src/sentiment
-!models/comparison_test.json
-!models/v1
-models/v1/errors_*.csv
+!models/v2
+models/v2/errors_*.csv
 **/__pycache__
 **/.DS_Store

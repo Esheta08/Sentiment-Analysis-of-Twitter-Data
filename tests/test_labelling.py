@@ -4,7 +4,7 @@ from streamlit.testing.v1 import AppTest
 
 from sentiment.config import ROOT
 from sentiment.evaluate import score
-from sentiment.labelling import LabelStore, accuracy_interval, score_models
+from sentiment.labelling import LabelStore, accuracy_interval, score_model
 from sentiment.predict import Predictor
 
 
@@ -57,13 +57,13 @@ def test_score_keeps_label_names_right_when_one_is_missing():
     assert np.shape(result["confusion_matrix_rows_true_cols_predicted"]) == (3, 3)
 
 
-def test_score_models(store, artifact_dir):
+def test_score_model(store, artifact_dir):
     store.add(["I hate it", "I love this"])
     store.answer(1, 0)
     store.answer(2, 0)
-    results, answers = score_models(store.labelled(), {"baseline": Predictor(artifact_dir)})
-    assert results["baseline"]["accuracy"] == 0.5
-    assert answers["baseline"].tolist() == ["negative", "positive"]
+    result, answers = score_model(store.labelled(), Predictor(artifact_dir))
+    assert result["accuracy"] == 0.5
+    assert answers["predicted"].tolist() == ["negative", "positive"]
 
 
 def test_page_flow(store, monkeypatch):

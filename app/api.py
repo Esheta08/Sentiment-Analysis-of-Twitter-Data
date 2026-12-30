@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from sentiment.config import Config, load_config
-from sentiment.predict import load_predictor
+from sentiment.predict import Predictor
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
 
@@ -37,7 +37,7 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         # Load once at startup, so a missing model stops the server instead of failing requests.
-        app.state.predictor = load_predictor(cfg or load_config())
+        app.state.predictor = Predictor((cfg or load_config()).artifact_dir)
         yield
 
     app = FastAPI(title="Tweet sentiment API", version="0.1.0", lifespan=lifespan)

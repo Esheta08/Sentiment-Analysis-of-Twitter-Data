@@ -7,8 +7,8 @@ from app.api import create_app
 
 
 @pytest.fixture
-def client(baseline_cfg):
-    with TestClient(create_app(baseline_cfg)) as client:
+def client(small_cfg):
+    with TestClient(create_app(small_cfg)) as client:
         yield client
 
 
@@ -38,7 +38,7 @@ def test_bad_batch_is_rejected(client, texts):
     assert client.post("/predict/batch", json={"texts": texts}).status_code == 422
 
 
-def test_missing_model_stops_startup(baseline_cfg, tmp_path):
+def test_missing_model_stops_startup(small_cfg, tmp_path):
     with pytest.raises(FileNotFoundError):
-        with TestClient(create_app(replace(baseline_cfg, model_dir=tmp_path))):
+        with TestClient(create_app(replace(small_cfg, model_dir=tmp_path))):
             pass

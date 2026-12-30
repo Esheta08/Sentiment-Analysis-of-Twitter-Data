@@ -7,6 +7,12 @@ from . import LABELS
 SPLITS = ("train", "validation", "test")
 
 
+def load_polarity(path: Path) -> pd.DataFrame:
+    """dataset.csv: positive (1) and negative (0) tweets from the original project."""
+    df = pd.read_csv(path, encoding="ISO-8859-1", usecols=["SentimentText", "Sentiment"])
+    return df.rename(columns={"SentimentText": "text", "Sentiment": "label"}).dropna()
+
+
 def load_split(data_dir: Path, split: str) -> pd.DataFrame:
     if split not in SPLITS:
         raise ValueError(f"unknown split {split!r}")

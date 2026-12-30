@@ -18,12 +18,10 @@ dependencies = [
   "uvicorn>=0.30",
   "streamlit>=1.69",
   "httpx>=0.28",
-  "torch>=2.6",
-  "transformers>=5",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ipykernel>=6", "nbclient>=0.10", "nbformat>=5"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

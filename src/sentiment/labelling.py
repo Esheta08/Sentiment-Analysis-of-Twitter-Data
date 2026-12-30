@@ -74,11 +74,9 @@ def accuracy_interval(accuracy: float, n: int, z: float = 1.96) -> tuple[float, 
     return max(0.0, centre - half), min(1.0, centre + half)
 
 
-def score_models(df: pd.DataFrame, predictors: dict) -> tuple[dict, pd.DataFrame]:
-    """Score each predictor on the labelled posts; also return every post with each model's answer."""
-    results, answers = {}, df.assign(label=df["label"].map(dict(enumerate(LABELS))))
-    for name, predictor in predictors.items():
-        probs = predictor.pipeline.predict_proba(df["text"])
-        results[name] = score(df["label"], probs, predictor.metadata["uncertain_below"])
-        answers[name] = [LABELS[i] for i in probs.argmax(axis=1)]
-    return results, answers
+def score_model(df: pd.DataFrame, predictor) -> tuple[dict, pd.DataFrame]:
+    """Score the model on the labelled posts; also return every post with the model's answer."""
+    probs = predictor.pipeline.predict_proba(df["text"])
+    names = dict(enumerate(LABELS))
+    answers = df.assign(label=df["label"].map(names), predicted=[names[i] for i in probs.argmax(axis=1)])
+    return score(df["label"], probs, predictor.metadata["uncertain_below"]), answers

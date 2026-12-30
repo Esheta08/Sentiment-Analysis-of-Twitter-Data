@@ -1,4 +1,4 @@
-"""Score the saved baseline model: python -m sentiment.evaluate --split test"""
+"""Score the saved model: python -m sentiment.evaluate --split test"""
 import argparse
 import json
 

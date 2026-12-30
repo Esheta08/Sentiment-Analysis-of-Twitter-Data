@@ -1,0 +1,32 @@
+{
+  "rows": 2000,
+  "macro_recall": 0.7085494791190993,
+  "macro_f1": 0.6856362881250987,
+  "accuracy": 0.7025,
+  "majority_baseline_accuracy": 0.4345,
+  "recall_by_label": {
+    "negative": 0.7275641025641025,
+    "neutral": 0.6593785960874569,
+    "positive": 0.7387057387057387
+  },
+  "calibration_error": 0.04113666291557137,
+  "uncertain_share": 0.1355,
+  "accuracy_when_certain": 0.7339502602660497,
+  "confusion_matrix_rows_true_cols_predicted": [
+    [
+      227,
+      61,
+      24
+    ],
+    [
+      151,
+      573,
+      145
+    ],
+    [
+      59,
+      155,
+      605
+    ]
+  ]
+}

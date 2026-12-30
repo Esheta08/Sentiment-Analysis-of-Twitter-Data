@@ -1,9 +1,6 @@
-# Which model the API and command line use: roberta (more accurate) or baseline (small and fast).
-model: roberta
-
-# Baseline settings
-version: v1
+version: v2
 data_dir: data/raw/tweet_eval
+polarity_path: dataset.csv
 model_dir: models
 word_max_features: 50000
 char_max_features: 50000
