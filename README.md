@@ -1,7 +1,12 @@
 # Sentiment Analysis of Twitter Data
 
 Paste a tweet or short English text and get **negative**, **neutral** or **positive**. The model is trained from scratch
-in this project, with no pre-trained parts. It is served by FastAPI, with a Streamlit page that calls the API.
+in this project, with no pre-trained parts. FastAPI serves both the web page and the API.
+
+**[Try it live](https://sentiment-analysis-of-twitter-data.onrender.com)** (the first visit can take about a minute
+while the free server wakes up)
+
+<img src="docs/screenshot.png" width="600" alt="The page classifying &quot;Just got my results and I passed everything, so happy!&quot; as positive, 99% confident">
 
 ## How it works
 
