@@ -1,25 +1,22 @@
 """Run with: streamlit run app/label.py --server.address localhost"""
 import io
 import os
-from dataclasses import replace
 
 import pandas as pd
 import streamlit as st
 
 from sentiment import LABELS
 from sentiment.config import load_config
-from sentiment.labelling import DB_PATH, MAX_CHARS, LabelStore, accuracy_interval, score_models
-from sentiment.predict import load_predictor
-
-NAMES = {"baseline": "Baseline", "roberta": "Twitter-RoBERTa"}
+from sentiment.labelling import DB_PATH, MAX_CHARS, LabelStore, accuracy_interval, score_model
+from sentiment.predict import Predictor
 
 st.set_page_config(page_title="Label recent posts")
 store = LabelStore(os.environ.get("SENTIMENT_LABELS_DB", DB_PATH))
 
 
-@st.cache_resource(show_spinner="Loading both models...")
-def predictors():
-    return {name: load_predictor(replace(load_config(), model=name)) for name in NAMES}
+@st.cache_resource(show_spinner="Loading the model...")
+def predictor():
+    return Predictor(load_config().artifact_dir)
 
 
 def read_upload(upload) -> list[str]:
@@ -84,7 +81,7 @@ def label_page() -> None:
         st.caption("Neutral means no clear feeling, such as news or a plain question. "
                    "Skip posts that are not in English or that you cannot judge.")
     else:
-        st.success("Every post is done. Open Results to score the models.")
+        st.success("Every post is done. Open Results to score the model.")
     st.button("Undo last answer", shortcut="u", on_click=store.undo, disabled=done == 0)
 
 
@@ -100,30 +97,25 @@ def results_page() -> None:
     st.download_button("Download labels as CSV",
                        df.assign(label=df["label"].map(dict(enumerate(LABELS)))).to_csv(index=False),
                        "recent_labels.csv", "text/csv")
-    if not st.button("Score both models", type="primary"):
-        st.caption("Finish labelling first, so the models' answers do not influence yours.")
+    if not st.button("Score the model", type="primary"):
+        st.caption("Finish labelling first, so the model's answers do not influence yours.")
         return
-    models = predictors()
-    results, answers = score_models(df, models)
-    complete = all(per_label.values())
-    rows = []
-    for name, result in results.items():
-        low, high = accuracy_interval(result["accuracy"], len(df))
-        old = models[name].metrics
-        rows.append({
-            "Model": NAMES[name],
-            "Accuracy": f"{result['accuracy']:.1%}",
-            "Likely range": f"{low:.0%} to {high:.0%}",
-            "Macro recall": f"{result['macro_recall']:.1%}" if complete else "needs all 3 labels",
-            "TweetEval accuracy": f"{old['accuracy']:.1%}" if old else "not available",
-            "TweetEval macro recall": f"{old['macro_recall']:.1%}" if old else "not available",
-        })
-    st.table(pd.DataFrame(rows).set_index("Model"))
-    st.caption("Compare macro recall with TweetEval: accuracy also depends on how many posts of each kind you chose.")
-    wrong = answers[answers["roberta"] != answers["label"]]
-    st.subheader(f"Twitter-RoBERTa disagreed with you on {len(wrong)} of {len(df)} posts")
+    model = predictor()
+    result, answers = score_model(df, model)
+    low, high = accuracy_interval(result["accuracy"], len(df))
+    recent = {
+        "Accuracy": f"{result['accuracy']:.1%} (likely {low:.0%} to {high:.0%})",
+        "Macro recall": f"{result['macro_recall']:.1%}" if all(per_label.values()) else "needs all 3 labels",
+    }
+    old = model.metrics
+    tweet_eval = {"Accuracy": f"{old['accuracy']:.1%}", "Macro recall": f"{old['macro_recall']:.1%}"} if old else {}
+    st.table(pd.DataFrame({"Your posts": recent, "TweetEval test": tweet_eval}).fillna("not available"))
+    st.caption("Compare macro recall: accuracy also depends on how many posts of each kind you chose.")
+    wrong = answers[answers["predicted"] != answers["label"]]
+    st.subheader(f"The model disagreed with you on {len(wrong)} of {len(df)} posts")
     if not wrong.empty:
-        st.dataframe(wrong.rename(columns={"text": "Post", "label": "Your label", **NAMES}), hide_index=True)
+        st.dataframe(wrong.rename(columns={"text": "Post", "label": "Your label", "predicted": "Model"}),
+                     hide_index=True)
 
 
 st.title("Label recent posts")

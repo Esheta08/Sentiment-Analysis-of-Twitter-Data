@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from sentiment.clean import clean
+from sentiment.clean import clean, mark_negation, word_features
 from sentiment.data import load_split
 from sentiment.evaluate import score
 from sentiment.predict import Predictor
@@ -26,7 +26,21 @@ def test_clean(raw, expected):
 
 def test_negation_reaches_the_model(small_model):
     words = dict(small_model.named_steps["features"].transformer_list)["word"]
-    assert "don't like" in words.build_analyzer()("I don't like this")
+    assert "don't like_neg" in words.build_analyzer()("I don't like this")
+
+
+@pytest.mark.parametrize("tokens, expected", [
+    ("not bad at all", "not bad_neg at_neg all_neg"),
+    ("never , great", "never , great"),
+    ("no one two three four", "no one_neg two_neg three_neg four"),
+    ("i note this", "i note this"),
+])
+def test_mark_negation(tokens, expected):
+    assert mark_negation(tokens.split()) == expected.split()
+
+
+def test_empty_text_has_no_words():
+    assert word_features("   ") == []
 
 
 def test_saved_model_predicts_the_same(small_model, artifact_dir):

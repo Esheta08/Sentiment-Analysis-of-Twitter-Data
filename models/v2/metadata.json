@@ -1,6 +1,6 @@
 {
-  "version": "v1",
-  "model": "TF-IDF + logistic regression",
+  "version": "v2",
+  "model": "TF-IDF + polarity features + logistic regression, trained from scratch",
   "dataset": "TweetEval sentiment",
   "labels": [
     "negative",
@@ -8,7 +8,8 @@
     "positive"
   ],
   "training_rows": 45583,
-  "trained_at": "2026-12-30T14:19:28+00:00",
+  "polarity_rows": 99989,
+  "trained_at": "2026-12-30T15:24:55+00:00",
   "sklearn_version": "1.7.2",
   "C": 1.0,
   "word_max_features": 50000,

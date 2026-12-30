@@ -6,7 +6,7 @@ import pytest
 
 from sentiment import LABELS
 from sentiment.config import load_config
-from sentiment.models import build_model
+from sentiment.models import build_model, train_polarity
 
 TEXTS = ["I don't like this", "this is awful :(", "I hate it", "the meeting is on Monday",
          "the train leaves at noon", "report is out today", "I love this", "this is great :)",
@@ -16,7 +16,8 @@ TARGETS = [0, 0, 0, 1, 1, 1, 2, 2, 2] * 3
 
 @pytest.fixture(scope="session")
 def small_model():
-    return build_model(load_config()).fit(TEXTS, TARGETS)
+    pairs = [(text, target // 2) for text, target in zip(TEXTS, TARGETS) if target != 1]
+    return build_model(load_config(), train_polarity(*zip(*pairs))).fit(TEXTS, TARGETS)
 
 
 @pytest.fixture(scope="session")
@@ -31,5 +32,5 @@ def artifact_dir(small_model, tmp_path_factory):
 
 
 @pytest.fixture(scope="session")
-def baseline_cfg(artifact_dir):
-    return replace(load_config(), model="baseline", model_dir=artifact_dir.parent, version="test")
+def small_cfg(artifact_dir):
+    return replace(load_config(), model_dir=artifact_dir.parent, version="test")

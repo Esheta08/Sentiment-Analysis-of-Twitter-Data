@@ -1,38 +1,45 @@
-"""Compare settings on the validation split: python -m sentiment.tune
+"""Measure what each part adds, with cross-validation on the training split: python -m sentiment.tune
 
-The test split is never read here.
+The validation and test splits are never read here.
 """
 from dataclasses import replace
 
+import numpy as np
 from joblib import Parallel, delayed
+from sklearn.model_selection import StratifiedKFold
 
 from .config import load_config
-from .data import load_split
+from .data import load_polarity, load_split
 from .evaluate import score
-from .models import build_classifier, build_features
+from .models import build_model, train_polarity
+
+FOLDS = 3
 
 
-def _run(cfg, train, val, C_values):
-    features = build_features(cfg)
-    X, V = features.fit_transform(train["text"]), features.transform(val["text"])
-    rows = []
-    for C in C_values:
-        model = build_classifier(C).fit(X, train["label"])
-        s = score(val["label"], model.predict_proba(V), cfg.uncertain_below)
-        rows.append((s["macro_recall"], s["macro_f1"], s["accuracy"], s["calibration_error"],
-                     cfg.word_max_features, cfg.char_max_features, C))
-    return rows
+def _run(name, model, train, fit_rows, check_rows, uncertain_below):
+    fit, check = train.iloc[fit_rows], train.iloc[check_rows]
+    result = score(check["label"], model.fit(fit["text"], fit["label"]).predict_proba(check["text"]), uncertain_below)
+    return name, result["macro_recall"], result["macro_f1"]
 
 
 def main() -> None:
     cfg = load_config()
-    train, val = load_split(cfg.data_dir, "train"), load_split(cfg.data_dir, "validation")
-    jobs = [(replace(cfg, word_max_features=w, char_max_features=c), [C])
-            for w, c in ((50000, 50000), (100000, 100000)) for C in (0.3, 1.0, 3.0)]
-    results = Parallel(n_jobs=3)(delayed(_run)(j, train, val, Cs) for j, Cs in jobs)
-    print("recall  f1      acc     calib   word    char    C")
-    for r in sorted((row for rows in results for row in rows), reverse=True):
-        print("{:.4f}  {:.4f}  {:.4f}  {:.4f}  {:<7} {:<7} {}".format(*r))
+    train, extra = load_split(cfg.data_dir, "train"), load_polarity(cfg.polarity_path)
+    polarity = train_polarity(extra["text"], extra["label"])
+    variants = {
+        "words + characters": lambda: build_model(cfg, None, negation=False),
+        "+ negation": lambda: build_model(cfg, None),
+        "+ negation + polarity": lambda: build_model(cfg, polarity),
+        "all, C=0.3": lambda: build_model(replace(cfg, C=0.3), polarity),
+        "all, C=3": lambda: build_model(replace(cfg, C=3.0), polarity),
+    }
+    folds = list(StratifiedKFold(FOLDS, shuffle=True, random_state=0).split(train, train["label"]))
+    rows = Parallel(n_jobs=5)(delayed(_run)(name, build(), train, a, b, cfg.uncertain_below)
+                              for name, build in variants.items() for a, b in folds)
+    print(f"{'':<24}recall  f1")
+    for name in variants:
+        recall, f1 = np.mean([r[1:] for r in rows if r[0] == name], axis=0)
+        print(f"{name:<24}{recall:.4f}  {f1:.4f}")
 
 
 if __name__ == "__main__":

@@ -25,3 +25,44 @@ def clean(text: str) -> str:
     text = _USER.sub(" usertoken ", text)
     text = _REPEAT.sub(r"\1\1", text)  # "soooo" -> "soo"
     return _SPACE.sub(" ", text).strip()
+
+
+# Words (with apostrophes, so "don't" survives) or runs of punctuation such as ":(" and "!!".
+_TOKEN = re.compile(r"[\w']+|[^\w\s]+")
+_NEGATION = re.compile(r"not|no|never|nothing|nobody|cannot|cant|dont|wont|isnt|didnt|doesnt|.*n't")
+
+
+def tokenize(text: str) -> list[str]:
+    return _TOKEN.findall(clean(text))
+
+
+def mark_negation(tokens: list[str], reach: int = 3) -> list[str]:
+    """Tag the words after a negation, up to the next punctuation: "not bad" -> "not", "bad_neg"."""
+    result, left = [], 0
+    for token in tokens:
+        if _NEGATION.fullmatch(token):
+            result.append(token)
+            left = reach
+            continue
+        if not (token[0].isalnum() or token[0] in "_'"):
+            left = 0
+        result.append(token + "_neg" if left else token)
+        left = max(0, left - 1)
+    return result
+
+
+def words(text: str) -> list[str]:
+    return mark_negation(tokenize(text))
+
+
+def with_pairs(tokens: list[str]) -> list[str]:
+    return tokens + [f"{a} {b}" for a, b in zip(tokens, tokens[1:])]
+
+
+def word_features(text: str) -> list[str]:
+    return with_pairs(words(text))
+
+
+def plain_word_features(text: str) -> list[str]:
+    """Without negation marking; used only to measure how much the marking helps."""
+    return with_pairs(tokenize(text))
