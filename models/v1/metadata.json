@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "model": "TF-IDF + logistic regression",
+  "dataset": "TweetEval sentiment",
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "training_rows": 45583,
+  "trained_at": "2026-12-30T14:19:28+00:00",
+  "sklearn_version": "1.7.2",
+  "C": 1.0,
+  "word_max_features": 50000,
+  "char_max_features": 50000,
+  "uncertain_below": 0.5
+}

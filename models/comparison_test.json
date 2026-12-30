@@ -1,0 +1,149 @@
+{
+  "baseline": {
+    "rows": 12284,
+    "macro_recall": 0.6342614590351747,
+    "macro_f1": 0.6225439170426873,
+    "accuracy": 0.6246336698143927,
+    "majority_baseline_accuracy": 0.4833116248778899,
+    "recall_by_label": {
+      "negative": 0.6832829808660624,
+      "neutral": 0.5790803436078827,
+      "positive": 0.640421052631579
+    },
+    "calibration_error": 0.03536556138825313,
+    "uncertain_share": 0.20758710517746662,
+    "accuracy_when_certain": 0.6645777686459832,
+    "confusion_matrix_rows_true_cols_predicted": [
+      [
+        2714,
+        1039,
+        219
+      ],
+      [
+        1611,
+        3438,
+        888
+      ],
+      [
+        225,
+        629,
+        1521
+      ]
+    ]
+  },
+  "roberta": {
+    "rows": 12284,
+    "macro_recall": 0.7352289855482352,
+    "macro_f1": 0.7241397599968561,
+    "accuracy": 0.7219146857701074,
+    "majority_baseline_accuracy": 0.4833116248778899,
+    "recall_by_label": {
+      "negative": 0.8079053373615307,
+      "neutral": 0.6567289877042277,
+      "positive": 0.7410526315789474
+    },
+    "calibration_error": 0.04154000749362096,
+    "uncertain_share": 0.04013350700097688,
+    "accuracy_when_certain": 0.7318293613773217,
+    "confusion_matrix_rows_true_cols_predicted": [
+      [
+        3209,
+        704,
+        59
+      ],
+      [
+        1378,
+        3899,
+        660
+      ],
+      [
+        70,
+        545,
+        1760
+      ]
+    ]
+  },
+  "macro_recall_gain_95ci": [
+    0.09120573833712266,
+    0.109747296426093
+  ],
+  "latency_ms_one_text": {
+    "baseline": 0.8109784976113588,
+    "roberta_mps": 10.36785400356166,
+    "roberta_cpu": 41.95147947757505
+  },
+  "hard_cases": [
+    {
+      "text": "I don't like this",
+      "expected": "negative",
+      "baseline": "negative",
+      "roberta": "negative"
+    },
+    {
+      "text": "I can't recommend it",
+      "expected": "negative",
+      "baseline": "negative",
+      "roberta": "negative"
+    },
+    {
+      "text": "this isn't good",
+      "expected": "negative",
+      "baseline": "negative",
+      "roberta": "negative"
+    },
+    {
+      "text": "not bad at all",
+      "expected": "positive",
+      "baseline": "negative",
+      "roberta": "positive"
+    },
+    {
+      "text": "I've never been happier",
+      "expected": "positive",
+      "baseline": "positive",
+      "roberta": "positive"
+    },
+    {
+      "text": "great, another delay...",
+      "expected": "negative",
+      "baseline": "positive",
+      "roberta": "negative"
+    },
+    {
+      "text": "Oh wonderful, my flight got cancelled again",
+      "expected": "negative",
+      "baseline": "negative",
+      "roberta": "negative"
+    },
+    {
+      "text": "I wanted to love it, but it broke in a day",
+      "expected": "negative",
+      "baseline": "positive",
+      "roberta": "negative"
+    },
+    {
+      "text": "The meeting is on Monday",
+      "expected": "neutral",
+      "baseline": "neutral",
+      "roberta": "neutral"
+    },
+    {
+      "text": "What time does the store open?",
+      "expected": "neutral",
+      "baseline": "neutral",
+      "roberta": "neutral"
+    },
+    {
+      "text": "this song slaps",
+      "expected": "positive",
+      "baseline": "positive",
+      "roberta": "positive"
+    },
+    {
+      "text": "ngl this update is mid",
+      "expected": "negative",
+      "baseline": "neutral",
+      "roberta": "negative"
+    }
+  ]
+}
