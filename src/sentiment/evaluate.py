@@ -20,18 +20,21 @@ def calibration_error(y, probs, bins: int = 10) -> float:
 
 def score(y, probs, uncertain_below: float) -> dict:
     y, pred = np.asarray(y), probs.argmax(axis=1)
+    # Fixed label positions, because a small sample may not contain every label.
+    fixed = {"labels": range(len(LABELS))}
+    recalls = recall_score(y, pred, average=None, zero_division=0, **fixed)
     sure = probs.max(axis=1) >= uncertain_below
     return {
         "rows": len(y),
-        "macro_recall": float(recall_score(y, pred, average="macro")),
-        "macro_f1": float(f1_score(y, pred, average="macro")),
+        "macro_recall": float(recalls.mean()),
+        "macro_f1": float(f1_score(y, pred, average="macro", zero_division=0, **fixed)),
         "accuracy": float(accuracy_score(y, pred)),
         "majority_baseline_accuracy": float(np.bincount(y).max() / len(y)),
-        "recall_by_label": dict(zip(LABELS, map(float, recall_score(y, pred, average=None)))),
+        "recall_by_label": dict(zip(LABELS, map(float, recalls))),
         "calibration_error": calibration_error(y, probs),
         "uncertain_share": float((~sure).mean()),
         "accuracy_when_certain": float((pred == y)[sure].mean()) if sure.any() else None,
-        "confusion_matrix_rows_true_cols_predicted": confusion_matrix(y, pred).tolist(),
+        "confusion_matrix_rows_true_cols_predicted": confusion_matrix(y, pred, **fixed).tolist(),
     }
 
 
