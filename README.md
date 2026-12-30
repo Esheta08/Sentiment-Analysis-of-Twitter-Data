@@ -15,6 +15,13 @@ python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 ```
 
+If Python reports `No module named 'sentiment'`, macOS has marked the install file as hidden, and Python 3.13 skips
+hidden files. Link the code directly instead:
+
+```bash
+ln -s "$PWD/src/sentiment" .venv/lib/python3*/site-packages/sentiment
+```
+
 ## Data
 
 TweetEval (sentiment), from <https://huggingface.co/datasets/cardiffnlp/tweet_eval>. Save the three files in
@@ -39,6 +46,7 @@ Each command runs from the project folder.
 | Classify text | `.venv/bin/python -m sentiment.predict "I don't like this"` |
 | Start the API (docs at `/docs`) | `.venv/bin/python -m uvicorn app.api:app --port 8000` |
 | Start the page (API must be running) | `.venv/bin/python -m streamlit run app/ui.py` |
+| Label recent posts and score both models | `.venv/bin/python -m streamlit run app/label.py --server.address localhost` |
 | Run the tests | `.venv/bin/python -m pytest` |
 
 Settings are in `configs/baseline.yaml`. The model, its metrics and its most confident mistakes are saved in
@@ -63,9 +71,6 @@ Test split, same 12,284 tweets.
 | Twitter-RoBERTa | 0.735 | 0.724 | 0.722 | about 10 ms GPU, 42 ms CPU |
 
 To repeat it, run `.venv/bin/python -m sentiment.compare --split test`.
-
-If Python reports `No module named 'sentiment'`, macOS may have marked the install file as hidden. Run
-`chflags nohidden .venv/lib/python*/site-packages/*.pth`.
 
 Known limits: the tweets are several years old, and the baseline misreads sarcasm and phrases such as
 "not bad at all". 

@@ -11,3 +11,6 @@ models/pretrained/
 # Tweets are not redistributed here; see "Data" in README.md
 data/raw/
 models/*/errors_*.csv
+
+# Hand-labelled posts are private
+data/recent/
