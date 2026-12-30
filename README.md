@@ -52,6 +52,18 @@ docker compose up --build
 Then open <http://localhost:8501> for the page, or <http://localhost:8000/docs> for the API. Stop it with
 `docker compose down`. If the ports are in use, run `API_PORT=8080 UI_PORT=8601 docker compose up`.
 
+## Host on Render
+
+Create a Python web service from this repository with these settings:
+
+| Setting | Value |
+|---|---|
+| Build command | `pip install -r requirements.txt` |
+| Start command | `python -m uvicorn app.api:app --app-dir src --host 0.0.0.0 --port $PORT` |
+| Health check path | `/health` |
+
+One service runs the page (`/`) and the API (`/docs`). Each visitor can classify 200 texts a minute.
+
 ## Setup without Docker
 
 ```bash
@@ -69,8 +81,8 @@ ln -s "$PWD/src/sentiment" .venv/lib/python3*/site-packages/sentiment
 | Task | Command |
 |---|---|
 | Classify text | `.venv/bin/python -m sentiment.predict "I don't like this"` |
-| Start the API (docs at `/docs`) | `.venv/bin/python -m uvicorn app.api:app --port 8000` |
-| Start the page (API must be running) | `.venv/bin/python -m streamlit run app/ui.py` |
+| Start the API and its page (<http://localhost:8000>) | `.venv/bin/python -m uvicorn app.api:app --port 8000` |
+| Start the Streamlit page (API must be running) | `.venv/bin/python -m streamlit run app/ui.py` |
 | Train and save the model | `.venv/bin/python -m sentiment.train` |
 | Score it | `.venv/bin/python -m sentiment.evaluate --split test` |
 | Measure what each part adds | `.venv/bin/python -m sentiment.tune` |

@@ -1,5 +1,6 @@
 import json
 from dataclasses import replace
+from types import SimpleNamespace
 
 import joblib
 import pytest
@@ -34,3 +35,9 @@ def artifact_dir(small_model, tmp_path_factory):
 @pytest.fixture(scope="session")
 def small_cfg(artifact_dir):
     return replace(load_config(), model_dir=artifact_dir.parent, version="test")
+
+
+@pytest.fixture(autouse=True)
+def fixed_minute(monkeypatch):
+    """Keep the request limit from resetting if a test happens to cross into a new minute."""
+    monkeypatch.setattr("app.limit.time", SimpleNamespace(monotonic=lambda: 0.0))
