@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 COPY models/v2 models/v2
 COPY configs configs
 COPY src/sentiment src/sentiment
-COPY app/__init__.py app/api.py app/
+COPY app/__init__.py app/api.py app/limit.py app/page.html app/
 ENV PYTHONPATH=/app/src
 USER app
 EXPOSE 8000

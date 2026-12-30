@@ -1,0 +1,2 @@
+# Used by Render. It installs only what the API and its page need.
+-r docker/requirements-api.txt

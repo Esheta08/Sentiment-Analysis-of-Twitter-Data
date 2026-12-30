@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tweet sentiment</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f6f7f9; --card: #fff; --text: #1b1f24; --muted: #5b6470;
+          --line: #d5dae0; --accent: #1d5fd1; --negative: #c0362c; --neutral: #66707c; --positive: #1b7f4b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14171b; --card: #1d2126; --text: #eceff2; --muted: #a3acb7; --line: #39414a;
+            --accent: #2f6fe0; --negative: #f0776d; --neutral: #a3acb7; --positive: #55c48a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.5 system-ui, sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 3rem 1rem; }
+  h1 { margin: 0 0 .25rem; font-size: 1.9rem; line-height: 1.2; }
+  p { margin: 0 0 1.5rem; color: var(--muted); }
+  form, #result { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem; }
+  label { display: block; margin-bottom: .5rem; font-weight: 600; }
+  textarea { width: 100%; min-height: 8rem; padding: .75rem; border: 1px solid var(--line); border-radius: 6px;
+             background: var(--bg); color: inherit; font: inherit; resize: vertical; }
+  button { margin-top: .75rem; padding: .65rem 1.4rem; border: 0; border-radius: 6px; background: var(--accent);
+           color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #result { margin-top: 1rem; }
+  #result:empty { display: none; }
+  #result p { margin: 0; }
+  .answer { font-size: 1.6rem; font-weight: 700; }
+  .row { display: grid; grid-template-columns: 5rem 1fr 3rem; gap: .75rem; align-items: center; margin-top: .75rem; }
+  .row span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .track { height: .6rem; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .bar { height: 100%; }
+  footer { margin-top: 1.5rem; color: var(--muted); font-size: .9rem; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tweet sentiment</h1>
+  <p>Paste a post in English to see whether it reads as positive, negative or neutral.</p>
+  <form>
+    <label for="text">Your post</label>
+    <textarea id="text" maxlength="1000" required placeholder="I don't like this"></textarea>
+    <button>Classify</button>
+  </form>
+  <section id="result" aria-live="polite"></section>
+  <footer>Trained from scratch on labelled tweets. It can miss sarcasm. <a href="/docs">API docs</a></footer>
+</main>
+<script>
+  const form = document.querySelector("form"), box = document.querySelector("#text");
+  const button = document.querySelector("button"), result = document.querySelector("#result");
+  const title = word => word[0].toUpperCase() + word.slice(1);
+
+  function add(parent, tag, className, text) {
+    const element = document.createElement(tag);
+    element.className = className;
+    if (text) element.textContent = text;
+    return parent.appendChild(element);
+  }
+
+  function show(data) {
+    result.replaceChildren();
+    add(result, "div", "answer", title(data.label)).style.color = `var(--${data.label})`;
+    add(result, "p", "", `${Math.round(data.confidence * 100)}% confident` +
+        (data.uncertain ? ". The model is unsure about this one." : ""));
+    for (const [name, value] of Object.entries(data.scores)) {
+      const row = add(result, "div", "row"), percent = Math.round(value * 100) + "%";
+      add(row, "span", "", title(name));
+      const bar = add(add(row, "div", "track"), "div", "bar");
+      bar.style.width = percent;
+      bar.style.background = `var(--${name})`;
+      add(row, "span", "", percent);
+    }
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    button.disabled = true;
+    button.textContent = "Classifying...";
+    try {
+      const response = await fetch("/predict", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: box.value }),
+      });
+      if (response.ok) show(await response.json());
+      else result.textContent = response.status === 422 ? "Enter some text first."
+        : response.status === 429 ? "Too many requests. Wait a minute and try again."
+        : "Something went wrong. Try again in a minute.";
+    } catch {
+      result.textContent = "Could not reach the server. Check your connection and try again.";
+    }
+    button.disabled = false;
+    button.textContent = "Classify";
+  });
+</script>
+</body>
+</html>
